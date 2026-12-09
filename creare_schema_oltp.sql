@@ -121,7 +121,7 @@ CREATE TABLE pachet (
 
     denumire_pachet VARCHAR2(100 CHAR) NOT NULL,
     pret_baza NUMBER(10,2) NOT NULL,
-    durata_min NUMBER(3,0) NOT NULL,
+    durata_min NUMBER(4,0) NOT NULL,
     nr_foto_incluse NUMBER(3,0) NOT NULL,
     nr_video_incluse NUMBER(3,0) NOT NULL,
     termen_livrare_zile NUMBER(2,0) NOT NULL,
@@ -139,7 +139,7 @@ CREATE TABLE serviciu_extra (
     descriere VARCHAR2(500 CHAR) NOT NULL,
     pret_unitar NUMBER(10,2) NOT NULL,
     id_unitate NUMBER(2,0) NOT NULL,
-    durata_suplimentara_min NUMBER(3,0),
+    durata_suplimentara_min NUMBER(4,0),
     activ BOOLEAN NOT NULL,
 
     CONSTRAINT pk_serviciu_extra
