@@ -1,0 +1,6 @@
+oracledb
+faker
+tqdm
+python-dotenv
+xlrd
+pandas
