@@ -1,0 +1,41 @@
+.propagare .card h3 { margin: 0 0 14px; }
+.propagare .cautare, .propagare .actiune, .propagare .antet, .propagare .diferente {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.propagare .cautare { align-items: end; }
+.propagare .cautare > div { width: 200px; }
+.propagare .cautare button { height: 33px; }
+.propagare button:disabled { opacity: .7; cursor: wait; }
+.propagare a { font-size: 13px; color: #1f4e78; }
+.propagare .antet h3 { margin: 0; }
+.propagare .ora { font-size: 13px; color: #555; margin-left: auto; }
+.propagare .nota { margin: 8px 0 0; font-size: 13px; color: #555; line-height: 1.4; }
+.propagare .diferente { font-size: 13px; margin-top: 14px; }
+.propagare .ok { color: #155724; }
+.propagare .informare, .propagare .atentie { color: #804500; }
+.propagare p.ok, .propagare .informare { margin: 10px 0; font-size: 14px; }
+.propagare .tabel { overflow-x: auto; }
+.propagare th[scope="row"] { background: white; font-weight: normal; }
+.propagare th, .propagare td { min-width: 90px; overflow-wrap: anywhere; }
+.propagare .diferit { background: #fff1d2; }
+.propagare .actualizat { background: #e3f5e8; }
+.propagare .actiune, .propagare .jurnal { margin-top: 16px; }
+.propagare .actiune { justify-content: space-between; font-size: 14px; }
+.propagare .actiune .nota { margin-top: 4px; }
+.propagare .jurnal summary { color: #1f4e78; font-size: 14px; font-weight: bold; cursor: pointer; }
+.propagare .jurnal table { margin-top: 12px; }
+@media (max-width: 650px) {
+    body { margin: 12px; }
+    .propagare .cautare > div { width: 100%; }
+    .propagare .ora { margin-left: 0; }
+    .propagare .tabel thead { position: absolute; clip-path: inset(50%); }
+    .propagare .tabel tr { display: grid; grid-template-columns: 1fr 1fr; }
+    .propagare .tabel td[data-label] { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; }
+    .propagare .tabel td[data-label]::before { content: attr(data-label); color: #555; flex-shrink: 0; }
+    .propagare .tabel th, .propagare .tabel td:last-child { background: #eef2f7; font-weight: bold; }
+    .propagare .tabel td:last-child { grid-column: 2; grid-row: 1; text-align: right; }
+    .propagare .jurnal td, .propagare .jurnal th { min-width: 0; }
+}

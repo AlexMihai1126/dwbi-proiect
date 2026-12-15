@@ -1,0 +1,80 @@
+<section class="rapoarte">
+    {% if selectie %}
+    <form class="card filtre" method="get" action="{{ url_for('rapoarte.index') }}">
+        <div class="alege-raport">
+            <label for="raport">Raport</label>
+            <select id="raport" name="raport">
+                {% for cod, nume in rapoarte.items() %}
+                <option value="{{ cod }}" {% if cod == selectie.raport %}selected{% endif %}>{{ nume }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% for cod, nume, optiuni in filtre %}
+        <div>
+            <label for="r-{{ cod }}">{{ nume }}</label>
+            <select id="r-{{ cod }}" name="{{ cod }}">
+                {% for valoare, eticheta in optiuni %}
+                <option value="{{ valoare }}" {% if valoare == selectie[cod] %}selected{% endif %}>{{ eticheta }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endfor %}
+        <button type="submit">Aplică filtrele</button>
+    </form>
+    {% if tabel %}
+    <div class="card raport">
+        <h2>{{ titlu }}</h2>
+        <p class="context">{{ context }}</p>
+        {% if indicatori %}
+        <dl class="indicatori">
+            {% for nume, valoare in indicatori %}
+            <div><dt>{{ nume }}</dt><dd>{{ valoare }}</dd></div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+        <div class="grafic" aria-label="{{ titlu }}" role="group">
+            {% if grafic.masuri %}
+            <div class="optiuni-grafic">
+                <div class="legenda"></div>
+                <div class="tip-grafic" role="group" aria-label="Indicator afișat">
+                    {% for masura in grafic.masuri %}
+                    <button type="button" data-masura="{{ loop.index0 }}">{{ masura.nume }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            <div class="desen"></div>
+            <div class="detaliu" role="status" hidden></div>
+        </div>
+        <script type="application/json" id="date-raport">{{ grafic|tojson }}</script>
+        <noscript>Activează JavaScript pentru a vedea graficul. Valorile sunt disponibile în tabel.</noscript>
+        {% if nota %}<p class="nota">{{ nota }}</p>{% endif %}
+    </div>
+    <details class="card valori">
+        <summary>Vezi datele din raport</summary>
+        <div class="derulare">
+            <table aria-label="{{ titlu }}">
+                <thead><tr>{% for col in coloane %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for rand in tabel %}
+                    <tr {% if grafic.tip == 'treemap' and (rand[0] == 'Total general' or rand[1] == 'Subtotal regiune') %}class="subtotal"{% endif %}>
+                        {% for valoare in rand %}
+                        {% if loop.first %}<th scope="row">{{ valoare }}</th>{% else %}<td>{{ valoare }}</td>{% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {% else %}
+    <p class="card" role="status">Nu există date pentru filtrele selectate. Alege o altă perioadă sau schimbă filtrele.</p>
+    {% endif %}
+    {% if grafic and grafic.tip == 'treemap' %}
+    <script defer src="{{ url_for('static', filename='treemap.js') }}"></script>
+    {% endif %}
+    <script defer src="{{ url_for('static', filename='rapoarte.js') }}"></script>
+    {% else %}
+    <a class="secondary" href="{{ url_for('rapoarte.index') }}">Reîncarcă rapoartele</a>
+    {% endif %}
+</section>

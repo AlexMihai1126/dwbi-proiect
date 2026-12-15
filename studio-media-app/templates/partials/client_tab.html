@@ -1,0 +1,139 @@
+<div class="card">
+    <h3>Adaugă Client Nou</h3>
+    <form method="post" action="{{ url_for('oltp.save_client') }}">
+        <div class="grid">
+            <div><label>Nume *</label><input name="nume" required /></div>
+            <div><label>Email *</label><input name="email" type="email" required /></div>
+            <div><label>Telefon (max 10) *</label><input name="telefon" maxlength="10" required /></div>
+            <div>
+                <label>Tip Client *</label>
+                <select name="tip_client" required>
+                    <option value="PF">PF</option>
+                    <option value="PJ">PJ</option>
+                </select>
+            </div>
+            <div>
+                <label>Grad Loialitate *</label>
+                <select name="id_grad_loialitate" required>
+                    {% for g in lookups.grade %}
+                    <option value="{{ g.id }}">{{ g.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div><label>CUI</label><input name="cui" maxlength="12" /></div>
+            <div><label>Adresă</label><input name="adresa" /></div>
+            <div style="grid-column: span 2;"><label>Observații</label><input name="observatii" /></div>
+        </div>
+        <br />
+        <button type="submit">Adaugă client</button>
+    </form>
+</div>
+
+<form method="get" action="{{ url_for('oltp.index') }}"
+    style="margin-bottom: 10px; display: flex; gap: 8px; align-items: center;">
+    <input type="hidden" name="tab" value="client" />
+    <input type="number" name="id_filter" placeholder="Caută după ID Client..." value="{{ id_filter or '' }}"
+        style="max-width: 220px;" />
+    <button type="submit">Filtrează</button>
+    {% if id_filter %}
+    <a class="secondary" href="{{ url_for('oltp.index', tab='client') }}">Reset</a>
+    {% endif %}
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nume</th>
+            <th>Email</th>
+            <th>Telefon</th>
+            <th>Tip</th>
+            <th>Grad</th>
+            <th>CUI</th>
+            <th>Adresă</th>
+            <th>Acțiuni</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in clienti_rows %}
+        <tr>
+            <td>{{ r.id_client }}</td>
+            <td>{{ r.nume }}</td>
+            <td>{{ r.email }}</td>
+            <td>{{ r.telefon }}</td>
+            <td>{{ r.tip_client }}</td>
+            <td>{{ r.titlu_grad }}</td>
+            <td>{{ r.cui }}</td>
+            <td>{{ r.adresa }}</td>
+            <td class="actions">
+                <a class="secondary" style="white-space: nowrap" href="{{ url_for('propagare.index', tip='client', id=r.id_client) }}">Verifică în DW</a>
+                <button type="button" class="secondary" data-id="{{ r.id_client }}" data-nume="{{ r.nume }}"
+                    data-email="{{ r.email }}" data-telefon="{{ r.telefon }}" data-tip="{{ r.tip_client }}"
+                    data-grad="{{ r.id_grad_loialitate }}" data-cui="{{ r.cui }}" data-adresa="{{ r.adresa }}"
+                    data-observatii="{{ r.observatii }}" onclick="openEditClientModal(this)">
+                    Editează
+                </button>
+                <form method="post" action="{{ url_for('oltp.delete_client', id_client=r.id_client) }}"
+                    onsubmit="return confirm('Ștergi clientul?');">
+                    <button class="danger" type="submit">Șterge</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<dialog id="editClientModal" class="edit-modal">
+    <div class="modal-header">
+        <h3 id="editClientTitle">Editează Client</h3>
+        <button type="button" class="secondary" onclick="document.getElementById('editClientModal').close()">✕</button>
+    </div>
+    <form method="post" action="{{ url_for('oltp.save_client') }}">
+        <input type="hidden" name="id_client" id="ec_id" />
+        <div class="grid">
+            <div><label>Nume *</label><input name="nume" id="ec_nume" required /></div>
+            <div><label>Email *</label><input name="email" id="ec_email" type="email" required /></div>
+            <div><label>Telefon (max 10) *</label><input name="telefon" id="ec_telefon" maxlength="10" required /></div>
+            <div>
+                <label>Tip Client *</label>
+                <select name="tip_client" id="ec_tip" required>
+                    <option value="PF">PF</option>
+                    <option value="PJ">PJ</option>
+                </select>
+            </div>
+            <div>
+                <label>Grad Loialitate *</label>
+                <select name="id_grad_loialitate" id="ec_grad" required>
+                    {% for g in lookups.grade %}
+                    <option value="{{ g.id }}">{{ g.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div><label>CUI</label><input name="cui" id="ec_cui" maxlength="12" /></div>
+            <div><label>Adresă</label><input name="adresa" id="ec_adresa" /></div>
+            <div style="grid-column: span 2;"><label>Observații</label><input name="observatii" id="ec_observatii" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="secondary"
+                onclick="document.getElementById('editClientModal').close()">Anulează</button>
+            <button type="submit">Salvează modificările</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+    function openEditClientModal(btn) {
+        document.getElementById('editClientTitle').textContent = 'Editează Client #' + btn.dataset.id;
+        document.getElementById('ec_id').value = btn.dataset.id;
+        document.getElementById('ec_nume').value = btn.dataset.nume || '';
+        document.getElementById('ec_email').value = btn.dataset.email || '';
+        document.getElementById('ec_telefon').value = btn.dataset.telefon || '';
+        document.getElementById('ec_tip').value = btn.dataset.tip || 'PF';
+        document.getElementById('ec_grad').value = btn.dataset.grad || '';
+        document.getElementById('ec_cui').value = btn.dataset.cui || '';
+        document.getElementById('ec_adresa').value = btn.dataset.adresa || '';
+        document.getElementById('ec_observatii').value = btn.dataset.observatii || '';
+        document.getElementById('editClientModal').showModal();
+    }
+</script>

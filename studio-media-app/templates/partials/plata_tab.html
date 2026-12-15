@@ -1,0 +1,114 @@
+{% macro formular_plata(editare=False) %}
+<form method="post" action="{{ url_for('oltp.save_plata') }}" data-salvare class="formular-plata"
+      data-api="{{ url_for('oltp.api_proiecte_facturi') }}"
+      data-proiect="{{ proiect_selectat if proiect_selectat and not editare else '' }}">
+    {% if editare %}<input type="hidden" name="id_plata">{% endif %}
+    <input type="hidden" name="proiect_factura_input">
+    <div class="selectie-factura">
+        <label>Factură sau proiect *
+            <input type="search" class="cauta-factura" autocomplete="off" required maxlength="127"
+                   placeholder="Număr factură (#412), serie, proiect (#P444), client sau pachet">
+        </label>
+        <p class="indiciu">Pentru o factură scrie numărul sau seria. Pentru un proiect folosește #P urmat de ID.</p>
+        <div class="sugestii" role="group" aria-label="Rezultatele căutării" hidden></div>
+        <div class="rezumat-factura" role="status" hidden></div>
+        <label class="acord" hidden><input type="checkbox" name="acord_factura" value="1"> <span></span></label>
+    </div>
+    <div class="grid">
+        <div>
+            <label>Sumă (lei) *
+                <input type="number" step="0.01" min="0.01" max="99999999.99" name="suma" required>
+            </label>
+            <button type="button" class="completeaza-sold" hidden>Completează cu soldul</button>
+        </div>
+        <label>Data plății *
+            {% if editare %}
+            <input name="data_plata" required placeholder="AAAA-LL-ZZ HH:MM">
+            {% else %}
+            <input name="data_plata" type="datetime-local" value="{{ acum }}" required>
+            {% endif %}
+        </label>
+        <label>Metodă de plată *
+            <select name="id_metoda_plata" required>
+                {% for m in lookups.metode %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Status plată *
+            <select name="id_status_plata" required>
+                {% for st in lookups.status_plati %}
+                {% set denumire = st.label.split(' - ', 1)[1] %}
+                {% if editare or denumire != 'Rambursata' %}
+                <option value="{{ st.id }}" data-status="{{ denumire }}">{{ st.label }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </label>
+        <label class="dublu">Referință tranzacție
+            <input name="referinta_tranzactie" maxlength="127">
+        </label>
+        <label class="intreg">Observații
+            <input name="observatii" maxlength="255">
+        </label>
+    </div>
+    <div class="butoane-plata">
+        {% if editare %}<button type="button" class="secondary" data-inchide>Anulează</button>{% endif %}
+        <button type="submit" disabled>{{ 'Salvează modificările' if editare else 'Salvează plata' }}</button>
+    </div>
+</form>
+{% endmacro %}
+
+<div class="card">
+    <h3>Înregistrează o plată</h3>
+    {{ formular_plata() }}
+</div>
+
+<form method="get" action="{{ url_for('oltp.index') }}" class="filtru-plata">
+    <input type="hidden" name="tab" value="plata">
+    <input type="number" name="id_filter" aria-label="ID plată" placeholder="Caută după ID plată"
+           min="1" value="{{ id_filter or '' }}">
+    <button type="submit">Filtrează</button>
+    {% if id_filter %}<a class="secondary" href="{{ url_for('oltp.index', tab='plata') }}">Reset</a>{% endif %}
+</form>
+<div class="tabel-oltp">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Factură și proiect</th><th>Data plății</th><th>Sumă (lei)</th>
+                <th>Metodă</th><th>Status plată</th><th>Referință</th><th>Observații</th><th>Acțiuni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in plati_rows %}
+            <tr>
+                <td>{{ r.id_plata }}</td>
+                <td>
+                    <strong>#{{ r.id_factura }}</strong> · {{ r.serie_factura }}
+                    <div class="indiciu">{{ r.status_factura }} · <a href="{{ url_for('oltp.index', tab='proiect', id_filter=r.id_proiect) }}">#P{{ r.id_proiect }}</a></div>
+                </td>
+                <td>{{ r.data_plata }}</td><td>{{ r.suma|replace('.', ',') }}</td>
+                <td>{{ r.metoda_den }}</td><td>{{ r.status_den }}</td>
+                <td>{{ r.referinta or '' }}</td><td>{{ r.observatii or '' }}</td>
+                <td><div class="actions">
+                    <a class="secondary" href="{{ url_for('propagare.index', tip='plata', id=r.id_plata) }}">Verifică în DW</a>
+                    <button type="button" class="secondary" data-plata="{{ r|tojson|forceescape }}">Editează</button>
+                    <form method="post" action="{{ url_for('oltp.delete_plata', id_plata=r.id_plata) }}"
+                          onsubmit="return confirm('Ștergi plata #{{ r.id_plata }} de pe factura #{{ r.id_factura }}?');">
+                        <button class="danger" type="submit">Șterge</button>
+                    </form>
+                </div></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9">Nu s-a găsit nicio plată.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<dialog id="editPlataModal" class="edit-modal" aria-labelledby="titlu-plata">
+    <div class="modal-header">
+        <h3 id="titlu-plata">Editează plata</h3>
+        <button type="button" class="secondary" data-inchide aria-label="Închide">✕</button>
+    </div>
+    {{ formular_plata(True) }}
+</dialog>
+<script defer src="{{ url_for('static', filename='plata.js') }}"></script>

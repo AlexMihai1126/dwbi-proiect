@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title -%}
+{% if tab == 'propagare' %}Propagare în DW - Studio Media
+{% elif tab == 'rapoarte' %}Rapoarte DW - Studio Media
+{% else %}{{ super() }}{% endif %}
+{%- endblock %}
+{% block subtitle -%}
+{% if tab == 'propagare' %}Transferul datelor din OLTP și verificarea lor în depozitul de date
+{% elif tab == 'rapoarte' %}Analiza încasărilor din depozitul de date
+{% else %}{{ super() }}{% endif %}
+{%- endblock %}
+{% block styles %}
+{% if tab == 'propagare' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='propagare.css') }}">
+{% elif tab == 'rapoarte' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='rapoarte.css') }}">
+{% elif tab in ('plata', 'proiect') %}
+<link rel="stylesheet" href="{{ url_for('static', filename='operatiuni.css') }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if tab == 'client' %}
+{% include "partials/client_tab.html" %}
+{% elif tab == 'proiect' %}
+{% include "partials/proiect_tab.html" %}
+{% elif tab == 'plata' %}
+{% include "partials/plata_tab.html" %}
+{% elif tab == 'propagare' %}
+{% include "partials/propagare_tab.html" %}
+{% elif tab == 'rapoarte' %}
+{% include "partials/rapoarte_tab.html" %}
+{% endif %}
+{% if tab in ('plata', 'proiect') %}
+<script defer src="{{ url_for('static', filename='operatiuni.js') }}"></script>
+{% endif %}
+{% endblock %}

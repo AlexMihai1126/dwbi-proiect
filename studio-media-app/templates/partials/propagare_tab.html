@@ -1,0 +1,153 @@
+<section class="propagare">
+    <div class="card">
+        <h3>Verifică datele din OLTP și DW</h3>
+        <form class="cautare" method="get" action="{{ url_for('propagare.index') }}">
+            <div>
+                <label for="tip">Tip înregistrare</label>
+                <select id="tip" name="tip">
+                    {% for cod, nume in tipuri.items() %}
+                    <option value="{{ cod }}" {% if cod == tip %}selected{% endif %}>{{ nume }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="ident">ID înregistrare</label>
+                <input type="number" id="ident" name="id" required min="1" max="9999999999"
+                    value="{{ ident if ident is not none else '' }}">
+            </div>
+            <button type="submit">Compară</button>
+            <button type="submit" class="secondary" name="cauta" value="1" formnovalidate>Caută diferențe</button>
+        </form>
+        <p class="nota">Compară un singur ID sau caută diferențe pentru toate înregistrările de tipul ales.</p>
+
+        {% if date.diferente %}
+        <div class="diferente">
+            <strong>Modificări în așteptare (cel mult 10)</strong>
+            {% for d in date.diferente %}
+            <a href="{{ url_for('propagare.index', tip=tip, id=d.id) }}">{{ d.operatie }} #{{ d.id }}</a>
+            {% endfor %}
+        </div>
+        {% elif date.diferente is defined and date.diferente is not none %}
+        <p class="ok" role="status">Nu există modificări de propagat pentru câmpurile comparate.</p>
+        {% endif %}
+    </div>
+
+    {% if date.avertisment %}
+    <div class="msg error" role="alert">{{ date.avertisment }}</div>
+    {% endif %}
+    {% if not date.initial and date %}
+    <div class="msg" role="status">Nu există înregistrări în OLTP pentru tipul ales. Caută diferențe sau introdu un ID din DW.</div>
+    {% elif stare == 'absent' %}
+    <div class="msg error" role="status">ID-ul {{ ident }} nu există în OLTP sau în DW.</div>
+    {% elif date.initial %}
+    <div class="antet">
+        <h3>{{ tipuri[tip] }} #{{ ident }}</h3>
+        {% if date.initial.oltp %}
+        <a href="{{ url_for('oltp.index', tab=tip, id_filter=ident) }}">Vezi în OLTP</a>
+        {% endif %}
+        {% if date.moment %}
+        <span class="ora">Propagare din {{ date.moment }}</span>
+        <a href="{{ url_for('propagare.index', tip=tip, id=ident) }}">Verifică din nou</a>
+        {% endif %}
+    </div>
+    {% if tip == 'proiect' %}
+    <p class="nota">DIM_PROIECT conține datele proiectului și statusul. Pentru client, pachet și locație verifică o plată asociată proiectului.</p>
+    {% elif tip == 'client' %}
+    <p class="nota">DIM_CLIENT conține numele, tipul și gradul de loialitate. Datele de contact rămân în OLTP.</p>
+    {% endif %}
+    {% if sursa_schimbata %}
+    <div class="msg error">Datele din OLTP s-au schimbat în timpul propagării. Verifică din nou înregistrarea.</div>
+    {% endif %}
+    {% if stare == 'pastrat' %}
+    <p class="informare">Înregistrarea lipsește din OLTP. Procedura păstrează în DW clienții și producțiile șterse.</p>
+    {% elif stare == 'sters' %}
+    <p class="ok">Ștergere verificată. Plata nu mai există în DW.</p>
+    {% elif stare == 'identic' %}
+    <p class="ok">{{ 'Propagare verificată. ' if date.final else '' }}Datele comparate coincid în OLTP și DW.</p>
+    {% elif date.final %}
+    <div class="msg error" role="alert">Procedura s-a încheiat, dar încă există diferențe pentru această înregistrare.</div>
+    {% elif stare == 'stergere' %}
+    <p class="informare">Plata lipsește din OLTP. La propagare, va fi eliminată din DW.</p>
+    {% elif stare == 'inserare' %}
+    <p class="informare">Înregistrarea există doar în OLTP. La propagare, va fi adăugată în DW.</p>
+    {% else %}
+    <p class="informare">Există diferențe. Câmpurile marcate vor fi actualizate în DW.</p>
+    {% endif %}
+    <div class="tabel">
+        <table aria-label="Comparație pentru {{ tipuri[tip] }} {{ ident }}">
+            <thead>
+                <tr>
+                    <th scope="col">Câmp</th>
+                    <th scope="col">OLTP{% if date.final %} înainte{% endif %}</th>
+                    <th scope="col">DW{% if date.final %} înainte{% endif %}</th>
+                    {% if date.final %}<th scope="col">DW după</th>{% endif %}
+                    <th scope="col">Verificare</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rand in linii %}
+                <tr>
+                    <th scope="row">{{ rand.nume }}</th>
+                    <td data-label="OLTP{{ ' înainte' if date.final else '' }}">{{ rand.oltp or 'Lipsește' }}</td>
+                    <td data-label="DW{{ ' înainte' if date.final else '' }}" class="{{ 'diferit' if rand.diferit else '' }}">{{ rand.inainte or 'Lipsește' }}</td>
+                    {% if date.final %}
+                    <td data-label="DW după" class="{{ 'diferit' if rand.neconform else 'actualizat' if rand.modificat else '' }}">{{ rand.dupa or 'Lipsește' }}</td>
+                    {% endif %}
+                    {% if stare == 'pastrat' %}
+                    <td>Păstrat în DW</td>
+                    {% elif stare == 'sters' %}
+                    <td class="ok">Șters</td>
+                    {% elif rand.neconform or (not date.final and rand.diferit) %}
+                    <td class="atentie">Diferă</td>
+                    {% elif rand.modificat %}
+                    <td class="ok">{{ 'Adăugat' if not date.initial.dw else 'Actualizat' }}</td>
+                    {% else %}
+                    <td class="ok">Coincide</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if date.totaluri %}
+    <details class="jurnal" {% if nr_randuri %}open{% endif %}>
+        <summary>Rezultatul propagării în întregul depozit · {{ nr_randuri }} {{ 'rând afectat' if nr_randuri == 1 else 'rânduri afectate' }}</summary>
+        <table aria-label="Rezultatul propagării în întregul depozit">
+            <thead>
+                <tr><th>Tabelă DW</th><th>Operație</th><th>Rânduri afectate</th></tr>
+            </thead>
+            <tbody>
+                {% for tabela, operatie, numar in date.totaluri %}
+                <tr class="{{ 'actualizat' if numar else '' }}">
+                    <td>{{ tabela }}</td><td>{{ operatie }}</td><td>{{ numar }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </details>
+    {% endif %}
+    {% if not date.moment %}
+    <form class="actiune card" method="post" action="{{ url_for('propagare.executa') }}" id="formular-propagare">
+        <input type="hidden" name="tip" value="{{ tip }}">
+        <input type="hidden" name="id" value="{{ ident }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <div>
+            <strong>Actualizează întregul depozit de date</strong>
+            <p class="nota">Se aplică toate modificările din OLTP, inclusiv ștergerile de plăți. ID-ul ales stabilește doar ce verifici.</p>
+        </div>
+        <button type="submit">Propagă modificările</button>
+    </form>
+    {% endif %}
+    {% endif %}
+</section>
+<script>
+    document.getElementById('formular-propagare')?.addEventListener('submit', function (event) {
+        if (!confirm('Aplici toate modificările din OLTP în DW, inclusiv ștergerile de plăți?')) {
+            event.preventDefault();
+            return;
+        }
+        const buton = this.querySelector('button');
+        buton.disabled = true;
+        buton.textContent = 'Se propagă modificările…';
+    });
+</script>

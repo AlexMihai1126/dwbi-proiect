@@ -1,0 +1,12 @@
+<div class="tabs">
+    <a class="tab-btn {% if tab == 'client' %}active{% endif %}"
+        href="{{ url_for('oltp.index', tab='client') }}">Clienți</a>
+    <a class="tab-btn {% if tab == 'proiect' %}active{% endif %}"
+        href="{{ url_for('oltp.index', tab='proiect') }}">Producții Media</a>
+    <a class="tab-btn {% if tab == 'plata' %}active{% endif %}" href="{{ url_for('oltp.index', tab='plata') }}">Încasări
+        &amp; Plăți</a>
+    <a class="tab-btn {% if tab == 'propagare' %}active{% endif %}"
+        href="{{ url_for('propagare.index') }}">Propagare în DW</a>
+    <a class="tab-btn {% if tab == 'rapoarte' %}active{% endif %}"
+        href="{{ url_for('rapoarte.index') }}">Rapoarte DW</a>
+</div>

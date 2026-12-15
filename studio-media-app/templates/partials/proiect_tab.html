@@ -1,0 +1,187 @@
+<div class="card">
+    <h3>Adaugă Proiect Media Nou</h3>
+    <form method="post" data-salvare action="{{ url_for('oltp.save_proiect') }}">
+        <div class="grid">
+            <div>
+                <label>Client existent *</label>
+                <input type="text" name="client_input" id="client_search_input" list="clienti_datalist"
+                    autocomplete="off" required placeholder="Caută după nume, email sau #ID..." />
+            </div>
+            <div>
+                <label>Pachet *</label>
+                <select name="id_pachet" required>
+                    {% for p in lookups.pachete %}
+                    <option value="{{ p.id }}">{{ p.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Status Proiect *</label>
+                <select name="id_status_proiect" required>
+                    {% for s in lookups.status_proiecte %}
+                    <option value="{{ s.id }}">{{ s.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Data Proiect (YYYY-MM-DD HH:MM)</label>
+                <input name="data_proiect" placeholder="2026-12-13 14:00" />
+            </div>
+            <div>
+                <label>Data Livrare (YYYY-MM-DD HH:MM)</label>
+                <input name="data_livrare" placeholder="2026-12-20 18:00" />
+            </div>
+            <div style="grid-column: span 2;">
+                <label>Locație existentă sau nouă (denumire, adresă, oraș)</label>
+                <input type="text" name="locatie_input" id="locatie_search_input" list="locatii_datalist"
+                    autocomplete="off" placeholder="Alege din sugestii sau scrie denumire, adresă, oraș" />
+            </div>
+            <div>
+                <label>Observații</label>
+                <input name="observatii" maxlength="500" />
+            </div>
+        </div>
+        <br />
+        <button type="submit">Adaugă proiect</button>
+    </form>
+</div>
+
+<datalist id="clienti_datalist">
+    {% for c in lookups.clienti %}
+    <option value="{{ c.label }}"></option>
+    {% endfor %}
+</datalist>
+
+<datalist id="locatii_datalist">
+    {% for l in lookups.locatii %}
+    <option value="{{ l.label }}"></option>
+    {% endfor %}
+</datalist>
+
+<form method="get" action="{{ url_for('oltp.index') }}"
+    style="margin-bottom: 10px; display: flex; gap: 8px; align-items: center;">
+    <input type="hidden" name="tab" value="proiect" />
+    <input type="number" name="id_filter" placeholder="Caută după ID Proiect..." value="{{ id_filter or '' }}"
+        style="max-width: 220px;" />
+    <button type="submit">Filtrează</button>
+    {% if id_filter %}
+    <a class="secondary" href="{{ url_for('oltp.index', tab='proiect') }}">Reset</a>
+    {% endif %}
+</form>
+
+<div class="tabel-oltp">
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Pachet</th>
+            <th>Data Proiect</th>
+            <th>Status</th>
+            <th>Locație</th>
+            <th>Data Livrare</th>
+            <th>Observații</th>
+            <th>Acțiuni</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in proiecte_rows %}
+        <tr>
+            <td>{{ r.id_proiect }}</td>
+            <td>#{{ r.id_client }} - {{ r.client_nume }}</td>
+            <td>{{ r.pachet_den }}</td>
+            <td>{{ r.data_proiect }}</td>
+            <td>{{ r.status_den }}</td>
+            <td>{{ r.locatie_den }}</td>
+            <td>{{ r.data_livrare }}</td>
+            <td>{{ r.observatii }}</td>
+            <td><div class="actions">
+                <a class="secondary" href="{{ url_for('oltp.index', tab='plata', proiect=r.id_proiect) }}">Plată</a>
+                <a class="secondary" style="white-space: nowrap" href="{{ url_for('propagare.index', tip='proiect', id=r.id_proiect) }}">Verifică în DW</a>
+                <button type="button" class="secondary" data-id="{{ r.id_proiect }}" data-client-id="{{ r.id_client }}"
+                    data-client-nume="{{ r.client_nume }}" data-pachet="{{ r.id_pachet }}"
+                    data-status="{{ r.id_status_proiect }}" data-dataproiect="{{ r.data_proiect }}"
+                    data-datalivrare="{{ r.data_livrare }}" data-locatie-id="{{ r.id_locatie or '' }}"
+                    data-locatie-den="{{ r.locatie_den if r.locatie_den != '-' else '' }}"
+                    data-observatii="{{ r.observatii }}" onclick="openEditProiectModal(this)">
+                    Editează
+                </button>
+                <form method="post" action="{{ url_for('oltp.delete_proiect', id_proiect=r.id_proiect) }}"
+                    onsubmit="return confirm('Ștergi proiectul?');">
+                    <button class="danger" type="submit">Șterge</button>
+                </form>
+            </div></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9">Nu s-a găsit niciun proiect.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<dialog id="editProiectModal" class="edit-modal">
+    <div class="modal-header">
+        <h3 id="editProiectTitle">Editează Proiect</h3>
+        <button type="button" class="secondary" onclick="document.getElementById('editProiectModal').close()">✕</button>
+    </div>
+    <form method="post" data-salvare action="{{ url_for('oltp.save_proiect') }}">
+        <input type="hidden" name="id_proiect" id="ep_id" />
+        <div class="grid">
+            <div>
+                <label>Client existent *</label>
+                <input type="text" name="client_input" id="ep_client_input" list="clienti_datalist" autocomplete="off"
+                    required placeholder="Caută după nume, email sau #ID..." />
+            </div>
+            <div>
+                <label>Pachet *</label>
+                <select name="id_pachet" id="ep_pachet" required>
+                    {% for p in lookups.pachete %}
+                    <option value="{{ p.id }}">{{ p.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Status Proiect *</label>
+                <select name="id_status_proiect" id="ep_status" required>
+                    {% for s in lookups.status_proiecte %}
+                    <option value="{{ s.id }}">{{ s.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div><label>Data Proiect</label><input name="data_proiect" id="ep_dataproiect" /></div>
+            <div><label>Data Livrare</label><input name="data_livrare" id="ep_datalivrare" /></div>
+            <div style="grid-column: span 2;">
+                <label>Locație existentă sau nouă (denumire, adresă, oraș)</label>
+                <input type="text" name="locatie_input" id="ep_locatie_input" list="locatii_datalist" autocomplete="off"
+                    placeholder="Alege din sugestii sau scrie denumire, adresă, oraș" />
+            </div>
+            <div><label>Observații</label><input name="observatii" maxlength="500" id="ep_observatii" /></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="secondary"
+                onclick="document.getElementById('editProiectModal').close()">Anulează</button>
+            <button type="submit">Salvează modificările</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+    function openEditProiectModal(btn) {
+        document.querySelector('#editProiectModal .msg')?.remove();
+        document.getElementById('editProiectTitle').textContent = 'Editează Proiect #' + btn.dataset.id;
+        document.getElementById('ep_id').value = btn.dataset.id;
+        document.getElementById('ep_client_input').value = btn.dataset.clientId
+            ? ('#' + btn.dataset.clientId + (btn.dataset.clientNume ? ' - ' + btn.dataset.clientNume : ''))
+            : '';
+        document.getElementById('ep_pachet').value = btn.dataset.pachet || '';
+        document.getElementById('ep_status').value = btn.dataset.status || '';
+        document.getElementById('ep_dataproiect').value = btn.dataset.dataproiect || '';
+        document.getElementById('ep_datalivrare').value = btn.dataset.datalivrare || '';
+        document.getElementById('ep_locatie_input').value = btn.dataset.locatieId
+            ? ('#' + btn.dataset.locatieId + (btn.dataset.locatieDen ? ' - ' + btn.dataset.locatieDen : ''))
+            : '';
+        document.getElementById('ep_observatii').value = btn.dataset.observatii || '';
+        document.getElementById('editProiectModal').showModal();
+    }
+
+</script>

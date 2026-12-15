@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Portal Operațional - Studio Media{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            background: #f7f8fa;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            color: #555;
+            margin-bottom: 18px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border: 1px solid #ccc;
+            background: #fff;
+            text-decoration: none;
+            color: #222;
+            border-radius: 4px;
+        }
+
+        .tab-btn.active {
+            background: #1f4e78;
+            color: #fff;
+            border-color: #1f4e78;
+        }
+
+        .card {
+            background: #fff;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 7px;
+            box-sizing: border-box;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #1f4e78;
+            color: #fff;
+        }
+
+        button.danger {
+            background: #b02a37;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        a.secondary,
+        button.secondary {
+            background: #6c757d;
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 13px;
+            text-decoration: none;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #eef2f7;
+        }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+
+        .msg.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .msg.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+        dialog.edit-modal {
+            border: none;
+            border-radius: 8px;
+            padding: 20px 24px;
+            max-width: 720px;
+            width: 92%;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+            }
+            dialog.edit-modal::backdrop {
+            background: rgba(15, 23, 42, 0.55);
+            }
+            .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+            }
+            .modal-header h3 { margin: 0; }
+            .modal-footer {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            }
+    </style>
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+    <h1>Portal Operațional — Studio Media</h1>
+    <div class="sub">{% block subtitle %}Evidența clienților, producțiilor foto-video și încasărilor{% endblock %}</div>
+
+
+    {% include "partials/flash_messages.html" %}
+    {% include "partials/nav_tabs.html" %}
+
+    {% block content %}{% endblock %}
+
+    {% if page is defined %}
+    <div style="margin-top: 14px; display: flex; align-items: center; gap: 10px;">
+        {% if page > 1 and not id_filter %}
+        <a class="secondary" href="{{ url_for('oltp.index', tab=tab, page=page - 1) }}">&laquo; Anterior</a>
+        {% endif %}
+        <span>Pagina <strong>{{ page }}</strong></span>
+        {% if has_next and not id_filter %}
+        <a class="secondary" href="{{ url_for('oltp.index', tab=tab, page=page + 1) }}">Următor &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</body>
+
+</html>

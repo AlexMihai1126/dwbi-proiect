@@ -1,0 +1,36 @@
+.tabel-oltp { overflow-x: auto; }
+.tabel-oltp .actions { white-space: nowrap; align-items: center; }
+.tabel-oltp td { overflow-wrap: anywhere; min-width: 46px; }
+.tabel-oltp .actions > * { overflow-wrap: normal; }
+.tabel-oltp th { white-space: nowrap; }
+.tabel-oltp a:not(.secondary), .formular-plata .completeaza-sold { color: #1f4e78; }
+.formular-plata [hidden] { display: none; }
+.formular-plata label input, .formular-plata label select { margin-top: 5px; }
+.formular-plata .dublu { grid-column: span 2; }
+.formular-plata .intreg { grid-column: 1 / -1; }
+.selectie-factura { margin: 0 0 16px; }
+.indiciu { color: #596775; font-size: 13px; margin: 5px 0; }
+.formular-plata .rezumat-factura, .formular-plata .sugestii {
+    margin-top: 10px;
+    border-radius: 4px;
+    background: #edf4fa;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.formular-plata .sugestii { border: 1px solid #ccd7e0; padding: 4px; background: white; max-height: 220px; overflow-y: auto; }
+.formular-plata .sugestii button { display: block; width: 100%; text-align: left; background: white; color: #183c5b; }
+.formular-plata .sugestii button:hover, .formular-plata .sugestii button:focus { background: #edf4fa; }
+.formular-plata .acord { margin-top: 8px; line-height: 1.6; color: #754100; }
+.formular-plata .acord input { width: auto; vertical-align: middle; margin: 0 4px 0 0; }
+.formular-plata .completeaza-sold { font-size: 12px; background: none; text-decoration: underline; padding: 2px 0; }
+.formular-plata button:disabled { opacity: .6; cursor: default; }
+.butoane-plata, .filtru-plata { display: flex; flex-wrap: wrap; align-items: center; margin: 14px 0 0; gap: 8px; }
+.filtru-plata { margin-bottom: 10px; }
+.filtru-plata input { max-width: 214px; }
+@media (max-width: 680px) {
+    body { margin: 12px; }
+    .grid { grid-template-columns: 1fr; }
+    .grid > * { grid-column: 1 / -1 !important; }
+    dialog.edit-modal { box-sizing: border-box; padding: 14px; }
+}
