@@ -46,6 +46,21 @@ class TestOperatiuni(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plata_repo._factura(cur, None, 12, False, None, True)
 
+    def test_plati_inainte_de_calendarul_dw(self):
+        with patch.object(plata_repo, "salveaza_plata") as save:
+            for ident in ("", "854"):
+                r = self.client.post("/plata/save", data={
+                    **self.form, "id_plata": ident, "data_plata": "2019-12-31T23:59"
+                }, headers={"Accept": "application/json"})
+                self.assertEqual(r.status_code, 400)
+                self.assertIn("01.01.2020", r.json["eroare"])
+            save.assert_not_called()
+
+    def test_prima_zi_din_calendarul_dw(self):
+        with patch.object(plata_repo, "salveaza_plata", return_value=(854, 412)) as save:
+            plata_service.save_plata({**self.form, "data_plata": "2020-01-01T00:00"})
+            save.assert_called_once()
+
     def test_supraplata_respinsa_inainte_de_insert(self):
         with patch.object(plata_repo, "oltp_cursor") as ctx:
             cur = MagicMock()

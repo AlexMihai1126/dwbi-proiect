@@ -1,0 +1,130 @@
+{% set p = proiect %}
+{% set id = p.id_proiect %}
+{% set facturat = p.id_factura %}
+{% macro protectie() %}
+    <input type="hidden" name="token" value="{{ session.token_catalog }}">
+    {% if facturat %}<input type="hidden" name="factura" value="{{ facturat }}">{% endif %}
+{% endmacro %}
+<div class="card">
+    <a href="{{ url_for('catalog.facturi') }}">« Toate facturile</a>
+    <h3>Proiect #{{ id }} · {{ p.nume }}</h3>
+    <p>{{ p.denumire_pachet }} · {{ '%.2f'|format(p.pret_baza) }} lei {{ 'în catalog' if facturat else '' }}</p>
+    <a class="secondary" href="{{ url_for('oltp.index',tab='proiect',id_filter=id) }}">Vezi producția</a>
+    {% if not facturat %}
+    <a class="secondary" href="{{ url_for('catalog.catalog',tip='servicii') }}">Catalog servicii</a>
+    {% endif %}
+    <h3>Servicii suplimentare</h3>
+    {% if not facturat and disponibile %}
+    <form method="post" action="{{ url_for('catalog.servicii',ident=id,actiune='adauga') }}" data-salvare>
+        {{ protectie() }}
+        <div class="grid">
+            <label>Serviciu *
+                <select name="serviciu" required>
+                    <option value="">Alege serviciul</option>
+                    {% for s in disponibile %}
+                    <option value="{{ s.id_serviciu }}">{{ s.denumire_serviciu }} · {{ '%.2f'|format(s.pret_unitar) }} lei / {{ s.denumire_unitate }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Cantitate * <input type="number" min="1" max="99" name="cantitate" value="1" required></label>
+            <label>Preț aplicat pe unitate (lei)
+                <input inputmode="decimal" name="pret" placeholder="Implicit, prețul din catalog">
+            </label>
+        </div>
+        <button type="submit">Adaugă serviciul la proiect</button>
+    </form>
+    {% elif not facturat %}
+    <p>Nu mai sunt servicii active disponibile pentru asociere.</p>
+    {% endif %}
+    {% if linii %}
+    <div class="tabel-oltp">
+        <table>
+            <thead><tr><th>Serviciu</th><th>Unitate</th><th>Cantitate</th><th>Preț unitar (lei)</th><th>Subtotal (lei)</th>
+            {% if not facturat %}<th>Acțiuni</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for s in linii %}
+            <tr>
+                <td>{{ s.denumire_serviciu }}</td><td>{{ s.denumire_unitate }}</td>
+                {% if facturat %}
+                <td>{{ s.cantitate }}</td><td>{{ '%.2f'|format(s.pret_aplicat) }}</td>
+                {% else %}
+                <td><input form="linie{{ s.id_serviciu }}" type="number" min="1" max="99" name="cantitate" value="{{ s.cantitate }}" aria-label="Cantitate {{ s.denumire_serviciu }}" required></td>
+                <td><input form="linie{{ s.id_serviciu }}" name="pret" inputmode="decimal" value="{{ '%.2f'|format(s.pret_aplicat) }}" aria-label="Preț {{ s.denumire_serviciu }}" required></td>
+                {% endif %}
+                <td>{{ '%.2f'|format(s.subtotal) }}</td>
+                {% if not facturat %}
+                <td><div class="actions">
+                    <form id="linie{{ s.id_serviciu }}" method="post" action="{{ url_for('catalog.servicii',ident=id,actiune='editare') }}" data-salvare>
+                        {{ protectie() }}<input type="hidden" name="serviciu" value="{{ s.id_serviciu }}">
+                        <button class="secondary" type="submit">Salvează</button>
+                    </form>
+                    <form method="post" action="{{ url_for('catalog.servicii',ident=id,actiune='elimina') }}"
+                          onsubmit="return confirm('Elimini serviciul din proiect?')">
+                        {{ protectie() }}<input type="hidden" name="serviciu" value="{{ s.id_serviciu }}">
+                        <button class="danger">Elimină</button>
+                    </form>
+                </div></td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif facturat %}<p>Proiect fără servicii suplimentare.</p>{% endif %}
+    {% if facturat %}
+    <p class="indiciu">Serviciile sunt blocate după facturare. Modificările de preț din catalog nu schimbă totalul facturat.</p>
+    {% else %}
+    <p class="sume"><strong>Total de facturat</strong> {{ '%.2f'|format(p.estimat) }} lei</p>
+    {% endif %}
+</div>
+<div class="card">
+    {% if facturat %}
+    <h3>Factura #{{ facturat }} · {{ p.serie }} · {{ p.stare }}</h3>
+    <p>Emisă la {{ p.data_emitere.strftime('%d.%m.%Y %H:%M') }} · Scadentă la {{ p.data_scadenta.strftime('%d.%m.%Y %H:%M') }}</p>
+    <p class="sume">Total {{ '%.2f'|format(p.total) }} lei · Confirmat {{ '%.2f'|format(achitat) }} lei
+        {% if p.stare != 'Anulata' %} · <strong>Sold {{ '%.2f'|format(p.total-achitat) }} lei</strong>{% endif %}
+    </p>
+    {% if plati %}
+    <h4>Plăți asociate</h4>
+    {% for pl in plati %}
+    <p><a href="{{ url_for('oltp.index',tab='plata',id_filter=pl.id_plata) }}">Plata #{{ pl.id_plata }}</a>
+        · {{ pl.data_plata.strftime('%d.%m.%Y') }} · {{ '%.2f'|format(pl.suma) }} lei · {{ pl.stare }}</p>
+    {% endfor %}
+    <p class="indiciu">Factura are plăți asociate. Statusul și soldul se actualizează pe baza plăților confirmate.</p>
+    {% endif %}
+    {% endif %}
+    {% if not facturat or (not plati and p.stare != 'Anulata') %}
+    <h3>{{ 'Editează factura' if facturat else 'Emite o factură' }}</h3>
+    <form method="post" action="{{ url_for('catalog.factura',ident=id,actiune='editare' if facturat else 'emitere') }}" data-salvare>
+        {{ protectie() }}
+        <div class="grid">
+            <label>Serie * <input name="serie" maxlength="15" value="{{ p.serie or 'SM-' ~ id }}" required></label>
+            <label>Data emiterii * <input type="datetime-local" step="any" name="emitere" value="{{ (p.data_emitere or azi).isoformat() }}" required></label>
+            <label>Scadență * <input type="datetime-local" step="any" name="scadenta" value="{{ (p.data_scadenta or termen).isoformat() }}" required></label>
+            {% if not facturat %}
+            <input type="hidden" name="total_afisat" value="{{ '%.2f'|format(p.estimat) }}">
+            <label>Stare <select name="stare"><option value="Emisa">Emisă</option><option value="Trimisa">Trimisă</option></select></label>
+            {% endif %}
+        </div>
+        <button type="submit">{{ 'Salvează modificările' if facturat else 'Emite factura' }}</button>
+    </form>
+    {% endif %}
+    {% if facturat %}
+    <div class="butoane-plata">
+        {% if p.stare in ('Emisa','Trimisa','Partial') %}
+        <a class="secondary" href="{{ url_for('oltp.index',tab='plata',proiect=id) }}">Înregistrează o plată</a>
+        {% endif %}
+        {% if not plati %}
+        {% for act, label in [('trimitere','Marchează ca trimisă'),('anulare','Anulează factura'),('sterge','Șterge factura')] %}
+        {% if act == 'sterge' or (act == 'trimitere' and p.stare == 'Emisa') or (act == 'anulare' and p.stare != 'Anulata') %}
+        <form method="post" action="{{ url_for('catalog.factura',ident=id,actiune=act) }}"
+              onsubmit="return confirm('Confirmi operația «{{ label }}»?')">
+            {{ protectie() }}
+            <button class="{{ 'danger' if act=='sterge' else 'secondary' }}">{{ label }}</button>
+        </form>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

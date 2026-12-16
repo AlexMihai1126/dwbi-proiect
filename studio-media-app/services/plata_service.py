@@ -47,6 +47,9 @@ def save_plata(form_data: dict) -> tuple[str, int]:
     data = parse_timestamp(form_data.get("data_plata"))
     if not data:
         raise ValueError("Completează data plății.")
+    # DIM_TIMP pornește la 01.01.2020, iar PKG_ETL adaugă doar zile ulterioare.
+    if data.year < 2020:
+        raise ValueError("Alege o dată începând cu 01.01.2020. Calendarul DW nu include zile anterioare.")
     if not form_data.get("id_metoda_plata") or not form_data.get("id_status_plata"):
         raise ValueError("Completează metoda și statusul plății.")
     payload = {

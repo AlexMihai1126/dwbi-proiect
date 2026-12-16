@@ -33,9 +33,18 @@ Deschide [aplicația locală](http://127.0.0.1:5000/).
 
 ## De la client la rapoarte
 
-1. **M3.1** · Adaugă un client, apoi o producție media pentru acel client. În „Încasări & Plăți”, selectează proiectul, verifică factura și înregistrează plata. Pentru a o vedea în încasări, plata trebuie să fie confirmată.
+1. **M3.1** · Adaugă un client și alege un pachet activ la crearea producției media. Din dreptul proiectului deschide „Servicii și factură”. Adaugă serviciile suplimentare, verifică totalul și emite factura. În „Încasări & Plăți” poți înregistra una sau mai multe tranșe. Doar plățile confirmate intră în încasări.
 2. **M3.2** · În „Propagare în DW”, verifică plata după ID. La confirmare, `PKG_ETL.PROPAGA_MODIFICARI` sincronizează **toate diferențele** dintre OLTP și DW. ID-ul ales servește la verificarea înregistrării. Calendarul inițial începe la 1 ianuarie 2020, iar procedura îl extinde numai spre viitor.
 3. **M3.3** · Deschide sau reîncarcă „Rapoarte DW” și selectează anul plății. Cele cinci grafice folosesc [cererile M2.10](../rapoarte/rapoarte_dw.sql) adaptate pentru filtrele din interfață. Poți consulta și tabelul de sub fiecare grafic.
+
+## Pachete, servicii și facturi
+
+Pentru ca toate rapoartele să includă aceleași plăți, aplicația acceptă date de plată începând cu 1 ianuarie 2020, prima zi din `DIM_TIMP`. La importurile directe în Oracle, verifică separat această limită.
+
+- În „Pachete” și „Servicii suplimentare” poți adăuga, căuta, edita și șterge înregistrări. Dacă sunt deja folosite, le poți dezactiva pentru a le exclude din selecțiile noi.
+- În „Facturi” caută după număr sau serie, ori deschide un proiect după ID. Fiecare serviciu apare o singură dată pe proiect. Modifică numărul de unități și prețul aplicat, apoi apasă „Salvează”. Un preț lăsat liber la adăugare preia tariful curent din catalog.
+- Totalul este prețul pachetului plus suma produselor dintre cantități și prețurile aplicate. Odată emisă factura, totalul rămâne fix, iar pachetul și serviciile proiectului sunt blocate. Se poate emite o singură factură pe proiect, inclusiv din formularul primei plăți.
+- Pentru o factură fără plăți poți modifica seria și datele, marca factura drept trimisă, anula sau șterge factura. Marcarea drept trimisă schimbă doar starea în Oracle. O factură anulată poate fi ștearsă pentru a permite reemiterea. Facturile cu plăți se consultă împreună cu soldul și istoricul plăților.
 
 ## Teste unitare
 

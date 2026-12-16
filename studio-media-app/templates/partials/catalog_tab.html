@@ -1,0 +1,95 @@
+{% set pachet = tab == 'pachete' %}
+{% set nume = 'pachet' if pachet else 'serviciu suplimentar' %}
+{% set pagina_catalog = url_for('catalog.catalog', tip=tab) %}
+<section class="catalog">
+    <form class="card" method="post" action="{{ url_for('catalog.salveaza', tip=tab) }}" data-salvare>
+        <h3>{{ 'Editează' if ales else 'Adaugă' }} {{ nume }}{% if ales %} #{{ ales.ident }}{% endif %}</h3>
+        <input type="hidden" name="token" value="{{ session.token_catalog }}">
+        <input type="hidden" name="id" value="{{ ales.ident }}">
+        <div class="grid">
+            <label>Denumire *
+                <input name="denumire" maxlength="100" required value="{{ ales.nume }}">
+            </label>
+            <label>{{ 'Preț de bază' if pachet else 'Preț unitar' }} (lei) *
+                <input name="pret" required inputmode="decimal" placeholder="0,00"
+                       value="{{ ales.pret_baza if pachet else ales.pret_unitar }}">
+            </label>
+            <label>Stare
+                <select name="activ">
+                    <option value="1">Activ</option>
+                    <option value="0" {% if ales and not ales.activ %}selected{% endif %}>Inactiv</option>
+                </select>
+            </label>
+            {% if pachet %}
+            <label>Durată (minute) *
+                <input type="number" min="1" max="1440" name="durata" value="{{ ales.durata_min }}" required>
+            </label>
+            <label>Fotografii incluse *
+                <input type="number" min="0" max="999" name="foto" value="{{ ales.nr_foto_incluse|default(0) }}" required>
+            </label>
+            <label>Materiale video incluse *
+                <input type="number" min="0" max="999" name="video" value="{{ ales.nr_video_incluse|default(0) }}" required>
+            </label>
+            <label>Termen de livrare (zile) *
+                <input type="number" min="0" max="99" name="termen" value="{{ ales.termen_livrare_zile }}" required>
+            </label>
+            {% else %}
+            <label>Unitate de măsură *
+                <select name="unitate" required>
+                    {% for id, den in unitati %}
+                    <option value="{{ id }}" {% if ales.id_unitate == id %}selected{% endif %}>{{ den }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Durată suplimentară (minute)
+                <input type="number" min="1" max="1440" name="durata" value="{{ ales.durata_suplimentara_min or '' }}">
+            </label>
+            <label class="lat">Descriere *
+                <textarea maxlength="500" rows="2" name="descriere" required>{{ ales.descriere }}</textarea>
+            </label>
+            {% endif %}
+        </div>
+        <div class="butoane-plata">
+            <button type="submit">{{ 'Salvează modificările' if ales else 'Adaugă ' ~ nume }}</button>
+            {% if ales %}<a class="secondary" href="{{ pagina_catalog }}">Renunță</a>{% endif %}
+        </div>
+    </form>
+    <form class="filtru-plata" method="get" action="{{ pagina_catalog }}">
+        <input name="q" value="{{ q }}" aria-label="Caută în catalog" placeholder="ID sau denumire">
+        <button>Filtrează</button>
+        <a class="secondary" href="{{ pagina_catalog }}">Reset</a>
+        <a href="{{ url_for('oltp.index',tab='proiect') }}">Deschide producțiile media</a>
+    </form>
+    <div class="tabel-oltp">
+        <table>
+            <thead><tr>
+                <th>ID</th><th>Denumire</th><th>Preț (lei)</th>
+                {% if pachet %}<th>Durată (min)</th><th>Foto</th><th>Video</th><th>Livrare (zile)</th>
+                {% else %}<th>Unitate</th><th>Durată (min)</th><th>Descriere</th>{% endif %}
+                <th>Stare</th><th>Acțiuni</th>
+            </tr></thead>
+            <tbody>
+            {% for r in lista %}
+                <tr>
+                    <td>{{ r.ident }}</td><td>{{ r.nume }}</td>
+                    <td>{{ '%.2f'|format(r.pret_baza if pachet else r.pret_unitar) }}</td>
+                    {% if pachet %}
+                    <td>{{ r.durata_min }}</td><td>{{ r.nr_foto_incluse }}</td><td>{{ r.nr_video_incluse }}</td><td>{{ r.termen_livrare_zile }}</td>
+                    {% else %}
+                    <td>{{ r.denumire_unitate }}</td><td>{{ r.durata_suplimentara_min or '—' }}</td><td>{{ r.descriere }}</td>
+                    {% endif %}
+                    <td>{{ 'Activ' if r.activ else 'Inactiv' }}</td>
+                    <td><div class="actions">
+                        <a class="secondary" href="{{ url_for('catalog.catalog', tip=tab, edit=r.ident) }}">Editează</a>
+                        <form method="post" action="{{ url_for('catalog.sterge', tip=tab, ident=r.ident) }}"
+                              onsubmit="return confirm('Ștergi acest {{ nume }} din catalog?')">
+                            <input type="hidden" name="token" value="{{ session.token_catalog }}">
+                            <button class="danger">Șterge</button>
+                        </form>
+                    </div></td>
+                </tr>
+            {% else %}<tr><td colspan="{{ 9 if pachet else 8 }}">Nu există rezultate.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

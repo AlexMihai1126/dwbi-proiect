@@ -28,6 +28,18 @@
 .butoane-plata, .filtru-plata { display: flex; flex-wrap: wrap; align-items: center; margin: 14px 0 0; gap: 8px; }
 .filtru-plata { margin-bottom: 10px; }
 .filtru-plata input { max-width: 214px; }
+.catalog .grid { margin-bottom: 12px; }
+.catalog .grid > * { min-width: 0; }
+.catalog .lat { grid-column: 1 / -1; }
+.catalog label :is(input, select, textarea) { margin-top: 5px; }
+.catalog textarea { width: 100%; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; padding: 7px; font: inherit; font-weight: normal; }
+.catalog .tabel-oltp { margin-top: 14px; }
+.catalog td input { min-width: 86px; }
+.catalog .sume { background: #edf4fa; padding: 12px; border-radius: 4px; line-height: 1.6; }
+.catalog a:not(.secondary) { color: #1f4e78; }
+.catalog .actions .msg { white-space: normal; }
+.tabel-oltp .actions { flex-wrap: wrap; }
+.tabel-oltp td:has(.actions) { min-width: 180px; }
 @media (max-width: 680px) {
     body { margin: 12px; }
     .grid { grid-template-columns: 1fr; }

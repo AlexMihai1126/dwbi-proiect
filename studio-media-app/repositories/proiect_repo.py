@@ -77,6 +77,23 @@ def list_proiecte_paginated(
         return rows, has_next
 
 
+def verifica_pachet(cur, ident, pachet):
+    if ident:
+        cur.execute("SELECT id_pachet FROM proiect_media WHERE id_proiect=:pr FOR UPDATE", pr=ident)
+        proiect = cur.fetchone()
+        if not proiect:
+            raise ValueError("Proiectul nu mai există.")
+        if proiect[0] == pachet:
+            return
+        cur.execute("SELECT id_factura FROM factura WHERE id_proiect=:pr", pr=ident)
+        if cur.fetchone():
+            raise ValueError("Pachetul nu poate fi schimbat după facturare.")
+    cur.execute("SELECT activ FROM pachet WHERE id_pachet=:id_p FOR UPDATE", id_p=pachet)
+    row = cur.fetchone()
+    if not row or not row[0]:
+        raise ValueError("Alege un pachet activ.")
+
+
 def insert_proiect(cur, payload: dict) -> int:
     out_id = cur.var(int)
     cur.execute("""

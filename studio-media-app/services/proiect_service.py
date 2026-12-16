@@ -78,6 +78,7 @@ def save_proiect(form_data: dict) -> tuple[str, int]:
     if payload["data_proiect"] and payload["data_livrare"] and payload["data_livrare"] < payload["data_proiect"]:
         raise ValueError("Livrarea nu poate fi anterioară datei proiectului.")
     with proiect_repo.oltp_cursor(autocommit=True) as (_, cur):
+        proiect_repo.verifica_pachet(cur, id_proiect, payload["id_pachet"])
         payload["id_locatie"] = _resolve_locatie_id(cur, form_data.get("locatie_input") or "")
         if id_proiect:
             proiect_repo.update_proiect(cur, id_proiect, payload)

@@ -1,8 +1,14 @@
 <div class="tabs">
     <a class="tab-btn {% if tab == 'client' %}active{% endif %}"
         href="{{ url_for('oltp.index', tab='client') }}">Clienți</a>
+    {% for tip, titlu in [('pachete','Pachete'), ('servicii','Servicii suplimentare')] %}
+    <a class="tab-btn {% if tab == tip %}active{% endif %}"
+        href="{{ url_for('catalog.catalog', tip=tip) }}">{{ titlu }}</a>
+    {% endfor %}
     <a class="tab-btn {% if tab == 'proiect' %}active{% endif %}"
         href="{{ url_for('oltp.index', tab='proiect') }}">Producții Media</a>
+    <a class="tab-btn {% if tab == 'facturi' %}active{% endif %}"
+        href="{{ url_for('catalog.facturi') }}">Facturi</a>
     <a class="tab-btn {% if tab == 'plata' %}active{% endif %}" href="{{ url_for('oltp.index', tab='plata') }}">Încasări
         &amp; Plăți</a>
     <a class="tab-btn {% if tab == 'propagare' %}active{% endif %}"

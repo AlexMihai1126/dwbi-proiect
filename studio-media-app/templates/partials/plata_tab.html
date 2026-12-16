@@ -25,7 +25,7 @@
             {% if editare %}
             <input name="data_plata" required placeholder="AAAA-LL-ZZ HH:MM">
             {% else %}
-            <input name="data_plata" type="datetime-local" value="{{ acum }}" required>
+            <input name="data_plata" type="datetime-local" min="2020-01-01T00:00" value="{{ acum }}" required>
             {% endif %}
         </label>
         <label>Metodă de plată *
@@ -82,7 +82,7 @@
             <tr>
                 <td>{{ r.id_plata }}</td>
                 <td>
-                    <strong>#{{ r.id_factura }}</strong> · {{ r.serie_factura }}
+                    <a href="{{ url_for('catalog.detalii', ident=r.id_proiect) }}"><strong>#{{ r.id_factura }}</strong> · {{ r.serie_factura }}</a>
                     <div class="indiciu">{{ r.status_factura }} · <a href="{{ url_for('oltp.index', tab='proiect', id_filter=r.id_proiect) }}">#P{{ r.id_proiect }}</a></div>
                 </td>
                 <td>{{ r.data_plata }}</td><td>{{ r.suma|replace('.', ',') }}</td>

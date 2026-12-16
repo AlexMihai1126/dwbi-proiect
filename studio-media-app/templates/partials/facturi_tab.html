@@ -1,0 +1,51 @@
+<section class="catalog">
+{% if proiect is defined %}
+    {% include 'partials/servicii_proiect.html' %}
+{% else %}
+    <form class="card" action="{{ url_for('catalog.facturi') }}">
+        <h3>Servicii și facturare pe proiect</h3>
+        <div class="filtru-plata">
+            <input name="proiect" aria-label="ID proiect" placeholder="ID proiect, de exemplu #P12" required>
+            <button>Deschide proiectul</button>
+            <a href="{{ url_for('oltp.index',tab='proiect') }}">Alege din Producții Media</a>
+        </div>
+        <p class="indiciu">Deschide un proiect pentru a asocia servicii, a emite factura sau a consulta plățile.</p>
+    </form>
+    <form class="filtru-plata">
+        <input name="q" aria-label="Caută facturi" placeholder="ID factură, serie sau #P12" value="{{ q }}">
+        <button>Filtrează</button>
+        <a class="secondary" href="{{ url_for('catalog.facturi') }}">Reset</a>
+    </form>
+    <div class="tabel-oltp">
+        <table>
+            <thead><tr>
+                <th>Factură</th><th>Proiect și client</th><th>Emitere</th><th>Scadență</th>
+                <th>Total (lei)</th><th>Confirmat (lei)</th><th>Sold (lei)</th><th>Stare</th><th>Acțiuni</th>
+            </tr></thead>
+            <tbody>
+            {% for r in lista %}
+            <tr>
+                <td>#{{ r.id_factura }} · {{ r.serie }}</td>
+                <td>#P{{ r.id_proiect }} · {{ r.nume }}</td>
+                <td>{{ r.data_emitere.strftime('%d.%m.%Y') }}</td><td>{{ r.data_scadenta.strftime('%d.%m.%Y') }}</td>
+                <td>{{ '%.2f'|format(r.total) }}</td><td>{{ '%.2f'|format(r.achitat) }}</td>
+                <td>{{ '%.2f'|format(r.total-r.achitat) if r.stare != 'Anulata' else '—' }}</td>
+                <td>{{ r.stare }}</td>
+                <td><div class="actions">
+                    <a class="secondary" href="{{ url_for('catalog.detalii',ident=r.id_proiect) }}">Detalii</a>
+                    {% if r.stare in ('Emisa','Trimisa','Partial') %}
+                    <a class="secondary" href="{{ url_for('oltp.index',tab='plata',proiect=r.id_proiect) }}">Plată</a>
+                    {% endif %}
+                </div></td>
+            </tr>
+            {% else %}<tr><td colspan="9">Nu există facturi pentru selecția curentă.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="butoane-plata">
+        {% if pagina>1 %}<a class="secondary" href="{{ url_for('catalog.facturi',q=q,pagina=pagina-1) }}">« Anterior</a>{% endif %}
+        Pagina {{ pagina }}
+        {% if continuare %}<a class="secondary" href="{{ url_for('catalog.facturi',q=q,pagina=pagina+1) }}">Următor »</a>{% endif %}
+    </div>
+{% endif %}
+</section>

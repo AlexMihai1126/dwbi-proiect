@@ -22,8 +22,8 @@ def get_all_lookups(force_refresh: bool = False) -> dict:
         """)
         clienti = [{"id": r[0], "label": f"#{r[0]} - {r[1]} ({r[2]})"} for r in cur.fetchall()]
 
-        cur.execute("SELECT id_pachet, denumire_pachet, pret_baza FROM pachet ORDER BY id_pachet")
-        pachete = [{"id": r[0], "label": f"#{r[0]} - {r[1]} ({r[2]})"} for r in cur.fetchall()]
+        cur.execute("SELECT id_pachet, denumire_pachet, pret_baza, activ FROM pachet ORDER BY id_pachet")
+        pachete = [{"id": r[0], "label": f"#{r[0]} - {r[1]} ({r[2]})", "activ": r[3]} for r in cur]
 
         cur.execute("""
             SELECT id_status_proiect, denumire_status_proiect

@@ -60,12 +60,18 @@ def _proiecte(cur, q, limit):
             )
             ORDER BY f.id_factura DESC FETCH FIRST :lim ROWS ONLY
         """, lim=limit)
-    elif re.match(r"^(F[0-9]|SM-)", q, re.I):
-        cur.execute("""
-            SELECT id_proiect FROM factura WHERE serie LIKE :serie
-            ORDER BY serie FETCH FIRST :lim ROWS ONLY
-        """, serie=q.upper() + "%", lim=limit)
     else:
+        # Facturile emise manual pot avea și alte prefixe decât cele generate.
+        cur.execute("SELECT id_proiect FROM factura WHERE serie=:serie", serie=q.upper())
+        exact = cur.fetchone()
+        if exact:
+            return [exact[0]]
+        if re.match(r"^(F[0-9]|SM-)", q, re.I):
+            cur.execute("""
+                SELECT id_proiect FROM factura WHERE serie LIKE :serie
+                ORDER BY serie FETCH FIRST :lim ROWS ONLY
+            """, serie=q.upper() + "%", lim=limit)
+            return [r[0] for r in cur]
         cur.execute("""
             SELECT pm.id_proiect
             FROM proiect_media pm

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='propagare.css') }}">
 {% elif tab == 'rapoarte' %}
 <link rel="stylesheet" href="{{ url_for('static', filename='rapoarte.css') }}">
-{% elif tab in ('plata', 'proiect') %}
+{% elif tab in ('plata', 'proiect', 'pachete', 'servicii', 'facturi') %}
 <link rel="stylesheet" href="{{ url_for('static', filename='operatiuni.css') }}">
 {% endif %}
 {% endblock %}
@@ -23,6 +23,10 @@
 {% block content %}
 {% if tab == 'client' %}
 {% include "partials/client_tab.html" %}
+{% elif tab in ('pachete','servicii') %}
+{% include "partials/catalog_tab.html" %}
+{% elif tab == 'facturi' %}
+{% include "partials/facturi_tab.html" %}
 {% elif tab == 'proiect' %}
 {% include "partials/proiect_tab.html" %}
 {% elif tab == 'plata' %}
@@ -32,7 +36,7 @@
 {% elif tab == 'rapoarte' %}
 {% include "partials/rapoarte_tab.html" %}
 {% endif %}
-{% if tab in ('plata', 'proiect') %}
+{% if tab in ('plata', 'proiect', 'pachete', 'servicii', 'facturi') %}
 <script defer src="{{ url_for('static', filename='operatiuni.js') }}"></script>
 {% endif %}
 {% endblock %}

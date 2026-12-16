@@ -10,7 +10,7 @@
             <div>
                 <label>Pachet *</label>
                 <select name="id_pachet" required>
-                    {% for p in lookups.pachete %}
+                    {% for p in lookups.pachete if p.activ %}
                     <option value="{{ p.id }}">{{ p.label }}</option>
                     {% endfor %}
                 </select>
@@ -96,6 +96,7 @@
             <td>{{ r.data_livrare }}</td>
             <td>{{ r.observatii }}</td>
             <td><div class="actions">
+                <a class="secondary" href="{{ url_for('catalog.detalii', ident=r.id_proiect) }}">Servicii și factură</a>
                 <a class="secondary" href="{{ url_for('oltp.index', tab='plata', proiect=r.id_proiect) }}">Plată</a>
                 <a class="secondary" style="white-space: nowrap" href="{{ url_for('propagare.index', tip='proiect', id=r.id_proiect) }}">Verifică în DW</a>
                 <button type="button" class="secondary" data-id="{{ r.id_proiect }}" data-client-id="{{ r.id_client }}"
@@ -136,7 +137,7 @@
                 <label>Pachet *</label>
                 <select name="id_pachet" id="ep_pachet" required>
                     {% for p in lookups.pachete %}
-                    <option value="{{ p.id }}">{{ p.label }}</option>
+                    <option value="{{ p.id }}" {% if not p.activ %}data-inactiv{% endif %}>{{ p.label }}{% if not p.activ %} (inactiv){% endif %}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -173,6 +174,9 @@
         document.getElementById('ep_client_input').value = btn.dataset.clientId
             ? ('#' + btn.dataset.clientId + (btn.dataset.clientNume ? ' - ' + btn.dataset.clientNume : ''))
             : '';
+        for (const opt of document.querySelectorAll('#ep_pachet [data-inactiv]')) {
+            opt.disabled = opt.value !== btn.dataset.pachet;
+        }
         document.getElementById('ep_pachet').value = btn.dataset.pachet || '';
         document.getElementById('ep_status').value = btn.dataset.status || '';
         document.getElementById('ep_dataproiect').value = btn.dataset.dataproiect || '';
