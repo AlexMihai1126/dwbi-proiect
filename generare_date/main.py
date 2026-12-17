@@ -26,7 +26,7 @@ def main():
     print("GENERATOR DATE OLTP")
     print("=" * 60)
 
-    print(f"Profil generare: {config.ACTIVE_PROFILE}")
+    print(f"Profil generare: {config.PROFIL_CURENT}")
     print(f"Seed RNG: {config.RNG_SEED}")
     print(f"Oracle DB: {config.CONN_STR}")
     print()
