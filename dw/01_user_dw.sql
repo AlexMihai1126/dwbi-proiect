@@ -1,10 +1,3 @@
--- =====================================================================
--- 01_user_dw.sql  |  M2 - cerinta 3 (utilizatorul bazei de date depozit)
--- Se ruleaza ca SYS (conexiunea "Oracle 23ai - SYS"), pe FREEPDB1.
--- Inainte de rulare: deconectati in PyCharm conexiunea dw_admin, daca exista.
--- =====================================================================
-
--- Depozitul se reconstruieste integral din OLTP, deci il putem sterge.
 DROP USER IF EXISTS dw_admin CASCADE;
 
 CREATE USER dw_admin IDENTIFIED BY dw_admin1234
