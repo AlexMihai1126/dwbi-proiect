@@ -5,100 +5,100 @@ from faker import Faker
 
 import config
 
-from database import connect
-from lookups import populate_lookups
-from geography import populate_geography
-from catalog import populate_catalog
-from clients import populate_clients
-from projects import populate_projects
-from billing import populate_billing
+from db import conectare_db
+from lookup import inserare_lookup
+from locatii import inserare_locatii
+from catalog import inserare_catalog
+from clienti import inserare_clienti
+from proiecte import inserare_proiecte
+from facturi import inserare_date_facturare
 
 
 def main():
 
-    start_time = perf_counter()
+    t_start = perf_counter()
 
-    random.seed(config.RANDOM_SEED)
-    Faker.seed(config.RANDOM_SEED)
+    random.seed(config.RNG_SEED)
+    Faker.seed(config.RNG_SEED)
     Faker(config.FAKER_LOCALE)
 
     print("=" * 60)
-    print("OLTP DATA GENERATOR")
+    print("GENERATOR DATE OLTP")
     print("=" * 60)
 
-    print(f"Profile: {config.ACTIVE_PROFILE}")
-    print(f"Random seed: {config.RANDOM_SEED}")
-    print(f"Oracle DSN: {config.DB_DSN}")
+    print(f"Profil generare: {config.ACTIVE_PROFILE}")
+    print(f"Seed RNG: {config.RNG_SEED}")
+    print(f"Oracle DB: {config.CONN_STR}")
     print()
 
-    with connect() as connection:
+    with conectare_db() as conn:
 
-        print(f"Connected to Oracle {connection.version}")
+        print(f"Oracle {conn.version}")
         print()
 
         try:
-            print("[1] Populating lookup tables")
+            print("[1] tabele lookup")
 
-            populate_lookups(connection)
+            inserare_lookup(conn)
 
-            connection.commit()
+            conn.commit()
 
-            print("Lookup tables populated successfully.")
+            print("Tabele lookup inserate.")
             print()
 
-            print("[2] Populating geographical data")
+            print("[2] tabele locatie")
 
-            populate_geography(connection)
+            inserare_locatii(conn)
 
-            connection.commit()
+            conn.commit()
 
-            print("Geographical data populated successfully.")
+            print("Tabele locatie inserate.")
             print()
 
-            print("[3] Populating catalog")
+            print("[3] catalog servicii")
 
-            populate_catalog(connection)
+            inserare_catalog(conn)
 
-            connection.commit()
+            conn.commit()
 
-            print("Catalog populated successfully.")
+            print("Catalog servicii inserat.")
             print()
 
-            print("[4] Populating clients")
+            print("[4] Tabel clienti")
 
-            populate_clients(connection)
+            inserare_clienti(conn)
 
-            connection.commit()
+            conn.commit()
 
-            print("Clients populated successfully.")
+            print("Clienti inserati.")
             print()
 
-            print("[5] Populating projects")
+            print("[5] Tabele proiecte")
 
-            populate_projects(connection)
+            inserare_proiecte(conn)
 
-            connection.commit()
+            conn.commit()
 
-            print("Projects populated successfully.")
+            print("Proiecte inserate.")
             print()
 
-            print("[6] Populating billing")
+            print("[6] Tabele facturare si plati")
 
-            populate_billing(connection)
+            inserare_date_facturare(conn)
 
-            connection.commit()
+            conn.commit()
 
-            print("Billing populated successfully.")
+            print("Facturi si plati inserate.")
             print()
 
         except Exception:
-            connection.rollback()
+            conn.rollback()
             raise
 
-    elapsed = perf_counter() - start_time
+    timp = perf_counter() - t_start
 
     print("=" * 60)
-    print(f"Completed in {elapsed:.2f} seconds")
+    print(f"Finalizat in  {timp:.2f} sec.")
     print("=" * 60)
 
 

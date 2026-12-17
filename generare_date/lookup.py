@@ -1,6 +1,6 @@
-from database import insert_batch
+from db import validare_sau_inserare
 
-LOOKUPS = {
+LISTA_LOOKUP = {
     "grad_loialitate": (
         "id_grad",
         "titlu_grad",
@@ -73,43 +73,31 @@ LOOKUPS = {
 }
 
 
-def populate_lookups(connection):
+def inserare_lookup(conn):
 
-    for table, definition in LOOKUPS.items():
+    for tabel, date in LISTA_LOOKUP.items():
 
-        id_column, name_column, values = definition
+        col_id, col_nume, val = date
 
-        sql = f"""
-            MERGE INTO {table} t
-            USING (
-                SELECT :1 AS lookup_id,
-                       :2 AS lookup_name
-                FROM dual
-            ) s
-            ON (t.{id_column} = s.lookup_id)
-            WHEN NOT MATCHED THEN
-                INSERT ({id_column}, {name_column})
-                VALUES (s.lookup_id, s.lookup_name)
+        q_select = f"""
+            SELECT {col_id}, {col_nume}
+            FROM {tabel}
         """
 
-        rows = list(enumerate(values, start=1))
-
-        insert_batch(
-            connection,
-            sql,
-            rows,
-            description=table.upper()
-        )
-
-        with connection.cursor() as cursor:
-            cursor.execute(
-                f"SELECT {id_column}, {name_column} "
-                f"FROM {table}"
+        q_insert = f"""
+            INSERT INTO {tabel} (
+                {col_id},
+                {col_nume}
             )
+            VALUES (:1, :2)
+        """
 
-            actual = dict(cursor.fetchall())
+        randuri = list(enumerate(val, start=1))
 
-            if actual != dict(rows):
-                raise ValueError(
-                    f"Unexpected lookup values in {table}"
-                )
+        validare_sau_inserare(
+            conn,
+            tabel,
+            q_select,
+            q_insert,
+            randuri
+        )

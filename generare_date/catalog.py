@@ -1,44 +1,29 @@
-from database import insert_or_validate
+from db import validare_sau_inserare
 
-
-# Name, price, duration, photos, videos, delivery, active
-PACKAGES = [
-    # Reused from the original project
+LISTA_PACHETE = [
     ("Basic Foto",              350,   60,  30, 0,  7, 1),
     ("Standard Foto",           650,  120,  60, 0, 10, 1),
     ("Foto + Video",           1200,  180,  50, 1, 14, 1),
     ("Eveniment Corporate",    2500,  480, 200, 2, 21, 1),
     ("Reclama Social Media",    800,   90,   0, 1,  7, 1),
     ("Portret Cuplu Craciun",    350,   60,  15, 1,  7, 0),
-
-    # Portrait and lifestyle
     ("Portret Individual",      300,   60,  20, 0,  7, 1),
     ("Sedinta Foto Familie",    500,   90,  40, 0, 10, 1),
-
-    # Private events
     ("Nunta Foto",             4500,  720, 600, 0, 45, 1),
     ("Nunta Foto + Video",      7500,  960, 800, 3, 60, 1),
     ("Botez Foto + Video",      2800,  480, 300, 2, 30, 1),
     ("Cununie Civila",           900,  180, 100, 0, 14, 1),
     ("Absolvire",                800,  180, 100, 0, 14, 1),
-
-    # Commercial photography
     ("Portrete Corporate",     1500,  240,  50, 0, 10, 1),
     ("Fotografie Produs",      1200,  240,  40, 0, 14, 1),
     ("Fotografie Imobiliara",    700,  120,  30, 0,  5, 1),
-
-    # Automotive
     ("Fotografie Auto",         850,  180,  40, 0, 10, 1),
     ("Eveniment Motorsport",   3000,  600, 300, 2, 21, 1),
-
-    # Video production
     ("Social Media Reels",      950,  180,   0, 3, 10, 1),
     ("Interviu Video",          1800,  240,   0, 2, 14, 1)
 ]
 
-# Name, description, price, unit, extra duration, active
-EXTRA_SERVICES = [
-    # Reused from the original project
+LISTA_SERVICII = [
     (
         "Livrare urgenta",
         "Reducere termen livrare cu 50%",
@@ -69,15 +54,11 @@ EXTRA_SERVICES = [
         "Unghi secundar",
         300, "proiect", None, 0
     ),
-
-    # Photo editing
     (
         "Editare foto premium",
         "Procesare individuala avansata",
         40, "fisier", None, 1
     ),
-
-    # Video editing
     (
         "Clip vertical",
         "Versiune video pentru social media",
@@ -98,8 +79,6 @@ EXTRA_SERVICES = [
         "Licentiere muzica pentru productie",
         150, "proiect", None, 1
     ),
-
-    # Physical and digital delivery
     (
         "Album foto premium",
         "Album fotografic personalizat",
@@ -120,8 +99,6 @@ EXTRA_SERVICES = [
         "Pastrarea fisierelor pentru 24 de luni",
         250, "proiect", None, 1
     ),
-
-    # Complimentary services
     (
         "Consultanta initiala",
         "Discutie privind conceptul proiectului",
@@ -137,8 +114,6 @@ EXTRA_SERVICES = [
         "Transfer electronic al materialelor",
         0, "proiect", None, 1
     ),
-
-    # Production services
     (
         "Filmari cu drona",
         "Captura video aeriana",
@@ -179,8 +154,6 @@ EXTRA_SERVICES = [
         "Acces suplimentar la studio",
         300, "proiect", None, 1
     ),
-
-    # Advanced post-production
     (
         "Color grading cinematic",
         "Procesare cromatica avansata",
@@ -203,10 +176,10 @@ EXTRA_SERVICES = [
     )
 ]
 
-def populate_catalog(connection):
+def inserare_catalog(conn):
 
-    insert_or_validate(
-        connection,
+    validare_sau_inserare(
+        conn,
         "pachet",
         """
         SELECT denumire_pachet,
@@ -233,34 +206,33 @@ def populate_catalog(connection):
             CAST(:7 AS BOOLEAN)
         )
         """,
-        PACKAGES
+        LISTA_PACHETE
     )
 
-    # Retrieve unit identifiers from lookup table
-    with connection.cursor() as cursor:
+
+    with conn.cursor() as cursor:
         cursor.execute("""
             SELECT denumire_unitate, id_unitate
             FROM unitate_serviciu
         """)
 
-        units = dict(cursor.fetchall())
+        unitati_serviciu = dict(cursor.fetchall())
 
-    # Replace unit names with foreign keys
-    service_rows = [
+    servicii = [
         (
-            name,
-            description,
-            price,
-            units[unit],
-            duration,
-            active
+            nume,
+            descriere,
+            pret,
+            unitati_serviciu[unitate],
+            durata,
+            activ
         )
-        for name, description, price, unit, duration, active
-        in EXTRA_SERVICES
+        for nume, descriere, pret, unitate, durata, activ
+        in LISTA_SERVICII
     ]
 
-    insert_or_validate(
-        connection,
+    validare_sau_inserare(
+        conn,
         "serviciu_extra",
         """
         SELECT denumire_serviciu,
@@ -285,8 +257,8 @@ def populate_catalog(connection):
             CAST(:6 AS BOOLEAN)
         )
         """,
-        service_rows
+        servicii
     )
 
-    print(f"Packages: {len(PACKAGES)}")
-    print(f"Extra services: {len(EXTRA_SERVICES)}")
+    print(f"Pachete: {len(LISTA_PACHETE)}")
+    print(f"Servicii: {len(LISTA_SERVICII)}")
